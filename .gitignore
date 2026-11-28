@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# Build outputs
+dist/
+dist-ssr/
+.vercel/
+*.local
+
+# Logs & temporary files
+logs/
+*.log
+npm-debug.log*
+tmp/
+temp/
+uploads/
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

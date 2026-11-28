@@ -13,6 +13,9 @@ import {
   TrendingUp,
   BookOpen,
   Loader2,
+  FileCheck2,
+  Compass,
+  Zap,
 } from 'lucide-react';
 
 const MAX_FILE_BYTES = 3 * 1024 * 1024; // 3 MB binary (~4 MB base64, safely under Vercel 4.5 MB limit)
@@ -42,6 +45,7 @@ export default function DashboardView({
   const [title, setTitle] = useState('');
   const [textInput, setTextInput] = useState('');
   const [selectedFile, setSelectedFile] = useState(null);
+  const [isDragging, setIsDragging] = useState(false);
   const [validationError, setValidationError] = useState('');
   const fileInputRef = useRef(null);
 
@@ -105,51 +109,76 @@ export default function DashboardView({
 
   return (
     <div className="space-y-8">
-      {/* Header */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Study Smarter. Revise Faster.
+      {/* Hero Banner */}
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-900 via-indigo-800 to-violet-900 text-white p-7 sm:p-10 shadow-xl shadow-indigo-950/15">
+        <div className="absolute inset-0 bg-grid-pattern opacity-10 pointer-events-none" />
+        <div className="absolute -top-24 -right-24 h-72 w-72 rounded-full bg-indigo-500/20 blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-violet-500/20 blur-3xl pointer-events-none" />
+
+        <div className="relative z-10 max-w-2xl">
+          <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-indigo-100 backdrop-blur-md border border-white/15 mb-4">
+            <Sparkles className="h-3.5 w-3.5 text-indigo-300" />
+            <span>Track 02 • Study Flow Adaptive AI Engine</span>
+          </div>
+
+          <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl text-white leading-tight">
+            Study Smarter. Revise Faster. <br />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-200 via-teal-200 to-emerald-200">
+              Learn In Your Language.
+            </span>
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Upload lecture PDFs, handwritten notes, or text to generate structured notes, adaptive flashcards, quizzes, exam rescue plans, and English/Hindi/Odia audio.
+
+          <p className="mt-3 text-sm sm:text-base text-indigo-100/90 leading-relaxed max-w-xl">
+            Upload messy PDFs, handwritten notes, or lecture texts to unlock instant Smart Notes, adaptive Flashcards, interactive Quizzes, Exam Rescue Schedules, and downloadable <strong>English, Hindi & Odia audio</strong>.
           </p>
+
+          <div className="mt-6 flex flex-wrap items-center gap-3 text-xs font-semibold text-indigo-200">
+            <span className="flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-1.5 backdrop-blur-sm">
+              <Zap className="h-3.5 w-3.5 text-amber-300" /> Source-Grounded Facts
+            </span>
+            <span className="flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-1.5 backdrop-blur-sm">
+              <Clock className="h-3.5 w-3.5 text-teal-300" /> Time-Boxed Rescue Plan
+            </span>
+            <span className="flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-1.5 backdrop-blur-sm">
+              <Headphones className="h-3.5 w-3.5 text-violet-300" /> Sarvam Bulbul v3 MP3
+            </span>
+          </div>
         </div>
-      </div>
+      </section>
 
       {/* Main Grid: Upload Studio + Active Session / Weakness Overview */}
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid gap-6 lg:grid-cols-12 items-start">
         {/* Upload Studio */}
-        <section className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-          <div className="flex items-center justify-between gap-4 border-b border-slate-100 pb-4">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
-                <Upload className="h-4.5 w-4.5" />
+        <section className="lg:col-span-7 rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-7 shadow-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-5">
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 ring-4 ring-indigo-50/50">
+                <Upload className="h-5 w-5" />
               </div>
               <div>
-                <h2 className="font-display text-base font-bold text-slate-900">
+                <h2 className="font-display text-lg font-bold text-slate-900">
                   New Study Session
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 font-medium">
                   One upload powers Notes, Flashcards, Quiz, Rescue Plan & Audio
                 </p>
               </div>
             </div>
 
-            <div className="inline-flex rounded-lg bg-slate-100 p-1">
+            <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200/60 shrink-0">
               <button
                 type="button"
                 onClick={() => {
                   setInputMode('file');
                   setValidationError('');
                 }}
-                className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${
+                className={`rounded-lg px-3.5 py-1.5 text-xs font-bold transition-all ${
                   inputMode === 'file'
-                    ? 'bg-white text-indigo-700 shadow-xs'
+                    ? 'bg-white text-indigo-700 shadow-xs ring-1 ring-slate-200/60'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                PDF / Image
+                PDF / Photo
               </button>
               <button
                 type="button"
@@ -157,38 +186,43 @@ export default function DashboardView({
                   setInputMode('text');
                   setValidationError('');
                 }}
-                className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${
+                className={`rounded-lg px-3.5 py-1.5 text-xs font-bold transition-all ${
                   inputMode === 'text'
-                    ? 'bg-white text-indigo-700 shadow-xs'
+                    ? 'bg-white text-indigo-700 shadow-xs ring-1 ring-slate-200/60'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                Paste Text
+                Paste Notes
               </button>
             </div>
           </div>
 
           <form onSubmit={handleSubmit} className="mt-5 space-y-4">
             <div>
-              <label htmlFor="session-title" className="block text-xs font-semibold text-slate-700">
-                Topic or Chapter Title <span className="font-normal text-slate-400">(optional)</span>
+              <label htmlFor="session-title" className="block text-xs font-bold uppercase tracking-wider text-slate-500">
+                Session Topic or Chapter Title <span className="text-[11px] font-normal lowercase text-slate-400">(optional)</span>
               </label>
               <input
                 id="session-title"
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g., Thermodynamics — Unit 2"
-                className="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none"
+                placeholder="e.g., Thermodynamics — Unit 2 & Carnot Engine"
+                className="mt-1.5 w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-3 focus:ring-indigo-100 transition-all outline-none"
               />
             </div>
 
             {inputMode === 'file' ? (
               <div>
                 <div
-                  onDragOver={(e) => e.preventDefault()}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setIsDragging(true);
+                  }}
+                  onDragLeave={() => setIsDragging(false)}
                   onDrop={(e) => {
                     e.preventDefault();
+                    setIsDragging(false);
                     handleFileChange(e.dataTransfer.files?.[0]);
                   }}
                   onClick={() => fileInputRef.current?.click()}
@@ -200,7 +234,13 @@ export default function DashboardView({
                       fileInputRef.current?.click();
                     }
                   }}
-                  className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/60 px-6 py-8 text-center transition hover:border-indigo-300 hover:bg-indigo-50/30"
+                  className={`group relative flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-8 text-center transition-all ${
+                    isDragging
+                      ? 'border-indigo-500 bg-indigo-50/70 scale-[0.99]'
+                      : selectedFile
+                      ? 'border-emerald-300 bg-emerald-50/30 hover:border-emerald-400'
+                      : 'border-slate-200 bg-slate-50/60 hover:border-indigo-300 hover:bg-indigo-50/30'
+                  }`}
                 >
                   <input
                     ref={fileInputRef}
@@ -209,27 +249,37 @@ export default function DashboardView({
                     className="hidden"
                     onChange={(e) => handleFileChange(e.target.files?.[0])}
                   />
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-100 text-indigo-600">
+
+                  <div
+                    className={`flex h-14 w-14 items-center justify-center rounded-2xl transition-transform group-hover:scale-105 ${
+                      selectedFile
+                        ? 'bg-emerald-100 text-emerald-700 shadow-sm'
+                        : 'bg-indigo-100 text-indigo-600 shadow-sm'
+                    }`}
+                  >
                     {selectedFile?.type === 'application/pdf' ? (
-                      <FileText className="h-6 w-6" />
+                      <FileText className="h-7 w-7" />
+                    ) : selectedFile ? (
+                      <FileCheck2 className="h-7 w-7" />
                     ) : (
-                      <ImageIcon className="h-6 w-6" />
+                      <Upload className="h-7 w-7" />
                     )}
                   </div>
+
                   {selectedFile ? (
                     <div className="mt-3">
-                      <p className="text-sm font-semibold text-slate-900">{selectedFile.name}</p>
-                      <p className="mt-0.5 text-xs text-slate-500">
-                        {(selectedFile.size / 1024).toFixed(1)} KB • Click to replace
+                      <p className="text-sm font-bold text-slate-900">{selectedFile.name}</p>
+                      <p className="mt-0.5 text-xs font-semibold text-emerald-700">
+                        {(selectedFile.size / 1024).toFixed(1)} KB • File ready for AI analysis (click to replace)
                       </p>
                     </div>
                   ) : (
-                    <div className="mt-3">
-                      <p className="text-sm font-semibold text-slate-800">
+                    <div className="mt-3.5 space-y-1">
+                      <p className="text-sm font-bold text-slate-800">
                         Drop your PDF or handwritten note photo here
                       </p>
-                      <p className="mt-1 text-xs text-slate-500">
-                        Supports PDF, PNG, JPG, WEBP up to 3 MB
+                      <p className="text-xs text-slate-500">
+                        Supports <strong className="text-slate-700">PDF, PNG, JPG, WEBP</strong> up to 3 MB
                       </p>
                     </div>
                   )}
@@ -237,8 +287,8 @@ export default function DashboardView({
               </div>
             ) : (
               <div>
-                <div className="flex items-center justify-between">
-                  <label htmlFor="study-text" className="block text-xs font-semibold text-slate-700">
+                <div className="flex items-center justify-between mb-1.5">
+                  <label htmlFor="study-text" className="block text-xs font-bold uppercase tracking-wider text-slate-500">
                     Lecture Notes or Textbook Excerpt
                   </label>
                   <button
@@ -248,9 +298,9 @@ export default function DashboardView({
                       if (!title) setTitle('Thermodynamics & Heat Engines');
                       setValidationError('');
                     }}
-                    className="text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:text-indigo-800 transition-colors"
                   >
-                    Load sample notes
+                    <Sparkles className="h-3.5 w-3.5" /> Load Sample Notes
                   </button>
                 </div>
                 <textarea
@@ -258,8 +308,8 @@ export default function DashboardView({
                   rows={7}
                   value={textInput}
                   onChange={(e) => setTextInput(e.target.value)}
-                  placeholder="Paste your lecture notes, definitions, or chapter text here..."
-                  className="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none"
+                  placeholder="Paste your lecture notes, textbook excerpt, formula list, or topic outline here..."
+                  className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-3 focus:ring-indigo-100 transition-all outline-none leading-relaxed"
                 />
               </div>
             )}
@@ -267,27 +317,28 @@ export default function DashboardView({
             {(validationError || error) && (
               <div
                 role="alert"
-                className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800"
+                className="flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50/90 px-4 py-3.5 text-xs text-rose-900 shadow-2xs"
               >
-                <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600 mt-0.5" />
-                <span>{validationError || error}</span>
+                <AlertTriangle className="h-4.5 w-4.5 shrink-0 text-rose-600 mt-0.5" />
+                <span className="font-semibold leading-relaxed">{validationError || error}</span>
               </div>
             )}
 
             <button
               type="submit"
               disabled={isGenerating}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="group relative inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-indigo-700 px-6 py-3.5 text-sm font-bold text-white shadow-md shadow-indigo-600/25 transition-all hover:from-indigo-700 hover:to-indigo-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isGenerating ? (
                 <>
-                  <Loader2 className="h-4.5 w-4.5 animate-spin" />
-                  Analyzing material & building study kit...
+                  <Loader2 className="h-5 w-5 animate-spin" />
+                  Generating Smart Notes, Flashcards & Quiz...
                 </>
               ) : (
                 <>
-                  <Sparkles className="h-4.5 w-4.5" />
+                  <Sparkles className="h-5 w-5 transition-transform group-hover:scale-110" />
                   Generate Smart Study Kit
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </>
               )}
             </button>
@@ -296,54 +347,59 @@ export default function DashboardView({
 
         {/* Active Session & Weakness Detection Card */}
         <section className="lg:col-span-5 flex flex-col gap-6">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs flex-1">
+          <div className="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-7 shadow-xs flex-1">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-50 text-teal-600">
-                  <TrendingUp className="h-4.5 w-4.5" />
+              <div className="flex items-center gap-3">
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-teal-50 text-teal-700 ring-4 ring-teal-50/50">
+                  <TrendingUp className="h-5 w-5" />
                 </div>
                 <div>
-                  <h2 className="font-display text-base font-bold text-slate-900">
+                  <h2 className="font-display text-lg font-bold text-slate-900">
                     Weakness Detection
                   </h2>
-                  <p className="text-xs text-slate-500">
-                    Live accuracy from your quizzes & flashcards
+                  <p className="text-xs text-slate-500 font-medium">
+                    Mastery telemetry from your practice rounds
                   </p>
                 </div>
               </div>
             </div>
 
             {!activeSession ? (
-              <div className="flex flex-col items-center justify-center py-10 text-center">
-                <BookOpen className="h-9 w-9 text-slate-300" />
-                <p className="mt-3 text-sm font-semibold text-slate-700">
+              <div className="flex flex-col items-center justify-center py-12 text-center">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 mb-3">
+                  <BookOpen className="h-7 w-7" />
+                </div>
+                <p className="text-sm font-bold text-slate-800">
                   No active study session
                 </p>
-                <p className="mt-1 max-w-xs text-xs text-slate-500">
-                  Upload notes or paste text on the left to unlock Smart Notes, Flashcards, Quiz, and Weakness Detection.
+                <p className="mt-1 max-w-xs text-xs text-slate-500 leading-relaxed">
+                  Upload notes or paste text to generate notes, test yourself with the AI Quiz, and see your live topic mastery telemetry.
                 </p>
               </div>
             ) : !analysis.hasPerformanceData ? (
               <div className="py-6">
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-center">
-                  <p className="text-sm font-semibold text-slate-800">
-                    Waiting for your first practice round
+                <div className="rounded-2xl border border-slate-200/80 bg-gradient-to-br from-slate-50 to-indigo-50/30 p-5 text-center">
+                  <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-indigo-100 text-indigo-700 mb-2">
+                    <Compass className="h-5 w-5" />
+                  </div>
+                  <p className="text-sm font-bold text-slate-900">
+                    Awaiting Your First Practice Round
                   </p>
-                  <p className="mt-1 text-xs text-slate-500">
-                    Complete a Quiz or review Flashcards in <span className="font-semibold text-slate-700">{activeSession.title}</span> to see real topic accuracy and weak-spot alerts.
+                  <p className="mt-1 text-xs text-slate-600 leading-relaxed">
+                    Practice the deck or submit a quiz in <strong className="text-indigo-900">{activeSession.title}</strong> to calculate true mastery scores and highlight weak spots.
                   </p>
-                  <div className="mt-4 flex flex-wrap justify-center gap-2">
+                  <div className="mt-4 flex flex-wrap justify-center gap-2.5">
                     <button
                       type="button"
                       onClick={() => onNavigate('flashcards')}
-                      className="rounded-lg bg-white border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                      className="rounded-xl bg-white border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 shadow-2xs transition-all"
                     >
                       Practice Flashcards
                     </button>
                     <button
                       type="button"
                       onClick={() => onNavigate('quiz')}
-                      className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+                      className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 shadow-sm shadow-indigo-600/20 transition-all"
                     >
                       Take AI Quiz
                     </button>
@@ -351,56 +407,67 @@ export default function DashboardView({
                 </div>
               </div>
             ) : (
-              <div className="mt-4 space-y-4">
+              <div className="mt-5 space-y-5">
+                {/* Score Stats */}
                 <div className="grid grid-cols-3 gap-3">
-                  <div className="rounded-xl bg-slate-50 p-3 text-center">
-                    <div className="text-lg font-bold text-indigo-700">
+                  <div className="rounded-2xl bg-indigo-50/70 border border-indigo-100/60 p-3.5 text-center">
+                    <div className="text-2xl font-black text-indigo-700">
                       {analysis.overallAccuracy}%
                     </div>
-                    <div className="text-[11px] font-medium text-slate-500">Accuracy</div>
+                    <div className="text-[11px] font-bold text-indigo-600 uppercase tracking-wider mt-0.5">
+                      Accuracy
+                    </div>
                   </div>
-                  <div className="rounded-xl bg-slate-50 p-3 text-center">
-                    <div className="text-lg font-bold text-slate-900">
+                  <div className="rounded-2xl bg-slate-50 border border-slate-100 p-3.5 text-center">
+                    <div className="text-2xl font-black text-slate-900">
                       {analysis.quizAttemptsCount}
                     </div>
-                    <div className="text-[11px] font-medium text-slate-500">Quizzes</div>
+                    <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mt-0.5">
+                      Quizzes
+                    </div>
                   </div>
-                  <div className="rounded-xl bg-slate-50 p-3 text-center">
-                    <div className="text-lg font-bold text-slate-900">
+                  <div className="rounded-2xl bg-slate-50 border border-slate-100 p-3.5 text-center">
+                    <div className="text-2xl font-black text-slate-900">
                       {analysis.flashcardsReviewedCount}
                     </div>
-                    <div className="text-[11px] font-medium text-slate-500">Cards Seen</div>
+                    <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mt-0.5">
+                      Cards Seen
+                    </div>
                   </div>
                 </div>
 
-                <div className="space-y-2.5">
-                  <div className="text-xs font-semibold text-slate-700">Topic Mastery</div>
+                {/* Topic Breakdown Bars */}
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-500">
+                    <span>Topic Mastery</span>
+                    <span>Performance</span>
+                  </div>
                   {analysis.topics.slice(0, 5).map((t) => (
-                    <div key={t.topic} className="space-y-1">
+                    <div key={t.topic} className="rounded-xl bg-slate-50/80 border border-slate-100 p-3 space-y-2">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="truncate font-medium text-slate-700">{t.topic}</span>
+                        <span className="truncate font-bold text-slate-800">{t.topic}</span>
                         <span
-                          className={`font-semibold ${
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
                             t.status === 'weak'
-                              ? 'text-rose-600'
+                              ? 'bg-rose-100 text-rose-700'
                               : t.status === 'strong'
-                              ? 'text-emerald-600'
-                              : 'text-amber-600'
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : 'bg-amber-100 text-amber-800'
                           }`}
                         >
-                          {t.accuracy}% ({t.status})
+                          {t.accuracy}% • {t.status}
                         </span>
                       </div>
-                      <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200/80">
                         <div
-                          className={`h-full rounded-full ${
+                          className={`h-full rounded-full transition-all duration-500 ${
                             t.status === 'weak'
                               ? 'bg-rose-500'
                               : t.status === 'strong'
                               ? 'bg-emerald-500'
                               : 'bg-amber-500'
                           }`}
-                          style={{ width: `${Math.max(4, t.accuracy)}%` }}
+                          style={{ width: `${Math.max(5, t.accuracy)}%` }}
                         />
                       </div>
                     </div>
@@ -411,10 +478,10 @@ export default function DashboardView({
                   <button
                     type="button"
                     onClick={() => onNavigate('rescue')}
-                    className="inline-flex w-full items-center justify-between rounded-xl bg-amber-50 border border-amber-200 px-4 py-2.5 text-xs font-semibold text-amber-900 hover:bg-amber-100"
+                    className="inline-flex w-full items-center justify-between rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/80 px-4 py-3 text-xs font-bold text-amber-900 shadow-2xs hover:bg-amber-100/80 transition-all group"
                   >
                     <span>Build Exam Rescue Plan for {analysis.weakTopics.length} weak topic(s)</span>
-                    <ArrowRight className="h-4 w-4" />
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </button>
                 )}
               </div>
@@ -426,45 +493,58 @@ export default function DashboardView({
       {/* Quick Feature Launchers for Active Session */}
       {activeSession && (
         <section>
-          <h2 className="font-display text-base font-bold text-slate-900 mb-3">
-            Continue Studying: {activeSession.title}
-          </h2>
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="font-display text-lg font-bold text-slate-900">
+                Continue Studying: {activeSession.title}
+              </h2>
+              <p className="text-xs text-slate-500 font-medium">
+                Jump straight into any learning module for this active session
+              </p>
+            </div>
+          </div>
+
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {[
               {
                 id: 'notes',
                 title: 'Smart Notes',
-                meta: `${activeSession.smartNotes?.topics?.length || 0} topics`,
+                meta: `${activeSession.smartNotes?.topics?.length || 0} topics analyzed`,
+                badge: 'Read',
                 icon: FileText,
-                color: 'text-indigo-600 bg-indigo-50',
+                accent: 'border-indigo-100 hover:border-indigo-300 text-indigo-600 bg-indigo-50/70',
               },
               {
                 id: 'flashcards',
                 title: 'Flashcards',
-                meta: `${activeSession.flashcards?.length || 0} cards`,
+                meta: `${activeSession.flashcards?.length || 0} cards generated`,
+                badge: 'Flip',
                 icon: Layers,
-                color: 'text-teal-600 bg-teal-50',
+                accent: 'border-teal-100 hover:border-teal-300 text-teal-600 bg-teal-50/70',
               },
               {
                 id: 'quiz',
                 title: 'AI Quiz',
-                meta: `${activeSession.quiz?.length || 0} MCQs`,
+                meta: `${activeSession.quiz?.length || 0} source MCQs`,
+                badge: 'Test',
                 icon: CheckSquare,
-                color: 'text-emerald-600 bg-emerald-50',
+                accent: 'border-emerald-100 hover:border-emerald-300 text-emerald-600 bg-emerald-50/70',
               },
               {
                 id: 'rescue',
                 title: 'Exam Rescue',
-                meta: 'Timed revision plan',
+                meta: '30m - 3h revision schedule',
+                badge: 'Rescue',
                 icon: Clock,
-                color: 'text-amber-600 bg-amber-50',
+                accent: 'border-amber-100 hover:border-amber-300 text-amber-600 bg-amber-50/70',
               },
               {
                 id: 'audio',
                 title: 'Audio Tutor',
                 meta: 'EN / HI / OR MP3',
+                badge: 'Listen',
                 icon: Headphones,
-                color: 'text-violet-600 bg-violet-50',
+                accent: 'border-violet-100 hover:border-violet-300 text-violet-600 bg-violet-50/70',
               },
             ].map((card) => {
               const Icon = card.icon;
@@ -473,14 +553,19 @@ export default function DashboardView({
                   key={card.id}
                   type="button"
                   onClick={() => onNavigate(card.id)}
-                  className="flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-xs transition hover:border-indigo-300 hover:shadow-sm"
+                  className={`interactive-card flex flex-col justify-between rounded-2xl border bg-white p-4.5 text-left shadow-xs transition-all ${card.accent}`}
                 >
-                  <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${card.color}`}>
-                    <Icon className="h-5 w-5" />
+                  <div className="flex items-center justify-between w-full">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white shadow-2xs border border-slate-100">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">
+                      {card.badge}
+                    </span>
                   </div>
-                  <div className="min-w-0">
+                  <div className="mt-4">
                     <div className="text-sm font-bold text-slate-900">{card.title}</div>
-                    <div className="truncate text-xs text-slate-500">{card.meta}</div>
+                    <div className="mt-0.5 truncate text-xs text-slate-500 font-medium">{card.meta}</div>
                   </div>
                 </button>
               );
@@ -492,39 +577,43 @@ export default function DashboardView({
       {/* Recent Study Sessions */}
       {sessions.length > 0 && (
         <section>
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="font-display text-base font-bold text-slate-900">
-              Recent Study Sessions
-            </h2>
+          <div className="flex items-center justify-between mb-3.5">
+            <div>
+              <h2 className="font-display text-lg font-bold text-slate-900">
+                Recent Study Sessions
+              </h2>
+              <p className="text-xs text-slate-500 font-medium">Reopen previous notes, quiz records and generated plans</p>
+            </div>
             <button
               type="button"
               onClick={() => onNavigate('library')}
-              className="text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+              className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:text-indigo-800 transition-colors"
             >
-              View all in Library
+              <span>View all in Library</span>
+              <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
             {sessions.slice(0, 3).map((s) => (
               <button
                 key={s.id}
                 type="button"
                 onClick={() => onSelectSession(s.id)}
-                className={`rounded-2xl border p-4 text-left transition ${
+                className={`interactive-card rounded-2xl border p-4.5 text-left transition-all ${
                   activeSession?.id === s.id
-                    ? 'border-indigo-400 bg-indigo-50/40'
-                    : 'border-slate-200 bg-white hover:border-slate-300'
+                    ? 'border-indigo-300 bg-indigo-50/40 ring-2 ring-indigo-200'
+                    : 'border-slate-200/80 bg-white hover:border-slate-300'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="truncate text-sm font-bold text-slate-900">{s.title}</span>
                   {activeSession?.id === s.id && (
-                    <span className="shrink-0 rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-semibold text-indigo-700">
+                    <span className="shrink-0 rounded-full bg-indigo-600 px-2 py-0.5 text-[10px] font-bold text-white shadow-2xs">
                       Active
                     </span>
                   )}
                 </div>
-                <div className="mt-1 text-xs text-slate-500">
+                <div className="mt-1.5 text-xs text-slate-500 font-medium">
                   {s.subject} • {s.flashcards?.length || 0} cards • {s.quiz?.length || 0} MCQs
                 </div>
               </button>
